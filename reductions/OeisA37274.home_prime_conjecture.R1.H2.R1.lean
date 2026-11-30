@@ -87,7 +87,8 @@ private theorem splice_mod_last {n p d : ℕ} {l : List ℕ}
   rw [primeFactorSplice, hL, List.foldl_append]
   change decimalAppend (l.foldl decimalAppend 0) p % d = p % d
   unfold decimalAppend
-  rw [Nat.add_mod, Nat.mul_mod, Nat.mod_eq_zero_of_dvd hdvd, mul_zero, zero_add, Nat.mod_mod]
+  rw [Nat.add_mod, Nat.mul_mod, Nat.mod_eq_zero_of_dvd hdvd]
+  simp only [mul_zero, Nat.zero_mod, zero_add, Nat.mod_mod]
 
 private theorem splice_two {n p q : ℕ} {l : List ℕ}
     (h : n.primeFactorsList = l ++ [q, p]) :
@@ -139,7 +140,9 @@ private theorem fold_threes_mod (l : List ℕ) (hl : ∀ q ∈ l, q = 3) (a : �
   | cons q t ih =>
       have hq := hl q (by simp)
       have ht : ∀ r ∈ t, r = 3 := fun r hr => hl r (by simp [hr])
-      rw [List.foldl_cons, ih ht (decimalAppend a q), hq]
+      have htail : t.foldl decimalAppend (decimalAppend a q) % 3 = decimalAppend a q % 3 := by
+        apply ih <;> exact ht
+      rw [List.foldl_cons, htail, hq]
       have hd : decimalDigitCount 3 = 1 := by decide
       simp only [decimalAppend, hd, pow_one]
       omega
